@@ -4,7 +4,7 @@
 
 把剪辑要求发给当前项目的 Agent。它先整理素材、镜头顺序、字幕和配乐，交给你审阅。点击「执行」后，多个光标会在真实时间线上拖入素材、切割片段、放置字幕和调整音频。动作进度和成片结果回到同一个对话。
 
-[下载 Mac 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-macos-arm64.dmg) · [下载 Windows 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-windows-x64-setup.exe) · [发行说明与校验文件](https://github.com/yubowen123/AIYOUMOVIE/releases/tag/v0.1.27)
+[下载 Mac 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.28/AIYOUMOVIE-0.1.28-macos-arm64.pkg) · [下载 Windows 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.28/AIYOUMOVIE-0.1.28-windows-x64-setup.exe) · [发行说明与校验文件](https://github.com/yubowen123/AIYOUMOVIE/releases/tag/v0.1.28)
 
 ## 实机演示
 
