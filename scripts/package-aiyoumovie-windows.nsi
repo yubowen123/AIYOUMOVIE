@@ -62,6 +62,9 @@ LangString stagingFailed ${LANG_ENGLISH} "Setup could not finish. The previous a
 LangString rollbackPending ${LANG_SIMPCHINESE} "上次安装的备份仍在。请关闭 AIYOUMOVIE，然后检查：$\r$\n$INSTDIR\App.previous"
 LangString rollbackPending ${LANG_ENGLISH} "The previous app backup is still present. Close AIYOUMOVIE and check:$\r$\n$INSTDIR\App.previous"
 
+LangString logsFailed ${LANG_SIMPCHINESE} "无法保留旧版诊断日志。请关闭 AIYOUMOVIE 后重试。"
+LangString logsFailed ${LANG_ENGLISH} "Could not preserve the previous diagnostic log. Close AIYOUMOVIE and retry."
+
 Function CleanupStaging
   SetOutPath "$INSTDIR"
   StrCmp $StageRoot "" done
@@ -107,6 +110,8 @@ Function ${prefix}CheckAppDirectory
   file:
     ReadINIStr $3 "$ManifestPath" "Files" "$0$2"
     StrCmp $3 "1" advance
+    StrCmp "$0$2" "debug.log" advance
+    StrCmp "$0$2" "chrome_debug.log" advance
     ; This old bundled Whisper model is handled explicitly by setup.
     !if "${prefix}" == ""
       StrCmp "$0$2" "resources\Speech\ggml-base-q5_1.bin" advance
@@ -126,6 +131,32 @@ Function ${prefix}CheckAppDirectory
   restore:
     Pop $4
     Pop $3
+    Pop $2
+    Pop $1
+    Pop $0
+FunctionEnd
+
+Function ${prefix}PreserveRuntimeLog
+  Exch $0
+  Push $1
+  Push $2
+  IfFileExists "$CheckedApp\$0" 0 done
+  ClearErrors
+  CreateDirectory "$INSTDIR\InstallerLogs"
+  IfErrors failed
+  GetTempFileName $1 "$INSTDIR\InstallerLogs"
+  IfErrors failed
+  System::Call 'kernel32::CopyFileW(w "$CheckedApp\$0", w r1, i 0) i.r2'
+  StrCmp $2 0 0 done
+  Delete "$1"
+  failed:
+    MessageBox MB_OK|MB_ICONSTOP "$(logsFailed)" /SD IDOK
+    !if "${prefix}" == ""
+      Call CleanupStaging
+    !endif
+    SetErrorLevel 4
+    Abort
+  done:
     Pop $2
     Pop $1
     Pop $0
@@ -203,6 +234,10 @@ Function .onInit
     Push ""
     Call CheckAppDirectory
     StrCmp $UnexpectedPath "" 0 pending
+    Push "debug.log"
+    Call PreserveRuntimeLog
+    Push "chrome_debug.log"
+    Call PreserveRuntimeLog
     ClearErrors
     RMDir /r "$CheckedApp"
     IfErrors pending existing
@@ -243,6 +278,10 @@ Section "AIYOUMOVIE"
   SetOutPath "$INSTDIR"
   StrCpy $ManifestPath "$StageRoot\App\install-files.ini"
   Call VerifyExistingApp
+  Push "debug.log"
+  Call PreserveRuntimeLog
+  Push "chrome_debug.log"
+  Call PreserveRuntimeLog
 
   ; Projects, settings, Agent workspaces, and downloaded components remain under Roaming AppData.
   ; Preserve the old bundled speech model on builds that shipped it.
@@ -307,6 +346,10 @@ Section "Uninstall"
   IfFileExists "$INSTDIR\App.previous\*.*" pending
   StrCpy $ManifestPath "$INSTDIR\App\install-files.ini"
   Call un.VerifyExistingApp
+  Push "debug.log"
+  Call un.PreserveRuntimeLog
+  Push "chrome_debug.log"
+  Call un.PreserveRuntimeLog
   ClearErrors
   RMDir /r "$INSTDIR\App"
   IfErrors inUse
