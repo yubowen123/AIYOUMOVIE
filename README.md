@@ -1,95 +1,37 @@
 # AIYOUMOVIE
 
-AIYOUMOVIE 是基于 Editroom 和官方 DeepSeek Harness 的本机剪辑器。原生工程的安装、Agent 操作、工具覆盖和验证见 [AIYOUMOVIE 使用与架构说明](docs/AIYOUMOVIE.md)。
+**面向短剧和竖屏内容的本机视频剪辑器，内置 DeepSeek Harness（DSH）Agent。**
 
-以下内容来自 Editroom 上游，用于保留原项目的源码背景和许可信息。
+把剪辑要求发给当前项目的 Agent。它先整理素材、镜头顺序、字幕和配乐，交给你审阅。点击「执行」后，多个光标会在真实时间线上拖入素材、切割片段、放置字幕和调整音频。动作进度和成片结果回到同一个对话。
 
----
+[下载 Mac 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-macos-arm64.dmg) · [下载 Windows 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-windows-x64-setup.exe) · [发行说明与校验文件](https://github.com/yubowen123/AIYOUMOVIE/releases/tag/v0.1.27)
 
-<p align="center"><img src="docs/icon.png" width="128" alt="Editroom icon"></p>
+## 从一句剪辑要求到成片
 
-# Editroom
+1. **在当前项目里提要求。** 导入素材后打开右上角「Agent」，可搜索并选用剪辑 Skills。DSH 通过工程 MCP 读取素材、字幕和时间线。
+2. **审阅计划再执行。** 镜头、字幕、配乐和导出等步骤先排入草案。展开对话里的计划卡逐项查看，确认后点击「执行」。
+3. **看着时间线实际变化。** 设定 **1–16 个光标** 和 **1×、1.5×、2×、5×** 节奏。独立动作可以并行，有依赖的动作按顺序进行。执行时仍可预览、定位和缩放时间线。
+4. **检查、调整和导出。** 执行卡回报进度和结果。一组已提交的剪辑可以一次撤销，工程会自动保存，也可以接着手动调整。
 
-Fast and powerful video editing for Mac. Free, open source, and always yours.
+可以从一条短剧预告任务开始。
 
-Editroom has the pro editing tools you need — color grading, speed ramps, transitions, audio mixing, loudness targets and exports in any shape — in a 7.5 MB app that plays 4K in realtime, with no proxies or buffering. Say what you want and watch Claude, ChatGPT or your Mac cut it for you.
+> 用当前素材做一条约 45 秒的竖屏预告。前三秒放最有冲突的镜头，删掉重复停顿，对白生成中文字幕，配悬疑 BGM 并压低对白段的音乐。先给我剪辑计划。
 
-Because it's open source, you can download the Xcode project and add, remove, or modify any feature to fit your workflow.
+## 剪辑能力
 
-![Editroom](docs/screenshot.webp)
+| 能力 | 在项目里可以做什么 |
+| --- | --- |
+| **DSH 工作台** | 在可收起、可调宽的抽屉中切换已配置的模型，搜索或导入 Skills，管理 MCP 连接器和当前项目的对话。 |
+| **多轨剪辑** | 切割、修剪、移动视频和音频，使用 LUT 调色、变速曲线、叠化、淡黑和擦除转场。 |
+| **对白和声音** | 语音转写和字幕校对，搜索、试听和批量下载 BGM / 音效，保留素材来源和署名。Agent 可以查库并将音乐和音效纳入计划。 |
+| **项目管理** | 项目卡片支持重命名、自定义封面或取视频首帧，已提交的修改自动保存。界面默认简体中文，可切换 English。 |
 
-## Installation
+## 安装与使用
 
-Download the latest release from [GitHub Releases](https://github.com/robbietilton/Editroom/releases/latest), open the DMG and drag Editroom to Applications. Editroom checks for updates itself (Editroom › Check for Updates…).
+- **Mac** 支持 Apple Silicon。打开 DMG，把 AIYOUMOVIE 拖入「应用程序」。 [Mac 使用与构建](docs/AIYOUMOVIE.md)
+- **Windows** 支持 Windows 10/11 x64。运行 EXE 安装程序。 [Windows 使用与构建](docs/AIYOUMOVIE-Windows.md)
+- 使用 AIYOU 账号登录。首次打开 Agent 时可按需下载 DSH，然后登录 DeepSeek 或按引导配置 API Key。 [注册与登录](docs/AIYOUMOVIE-Activation.md)
 
-## Features
+## 致谢与许可
 
-### Editing
-- Sharp from edit to export in 4K, in realtime: no lag, buffering, or proxies
-- Opens any format: iPhone, Canon, Sony, Nikon and Fuji footage, and files macOS can't open itself (MXF, MKV, WebM…)
-- Markers and in/out points, to mark the moments that matter and work on or export just part of your edit
-- Split, ripple delete, close gaps, detach audio, duplicate, freeze frame and reverse
-- Text and solids, on as many video and audio tracks as you need
-- Editable keyboard shortcuts
-
-### Color
-- Color grading: load your own LUTs or pick a look, then fine-tune exposure, contrast, white balance and saturation
-- Copy a grade from one clip and paste it onto others
-
-### Speed and transitions
-- Speed ramps: slow down part of a clip, then ease back to normal speed
-- Dissolve, dip to black or wipe between clips
-- Fade picture and sound in and out, with a choice of curves
-
-### Audio
-- Cut to the beat: cuts land on the beat of your music automatically
-- Solo, mute and set levels per track, with meters and waveforms
-- Even out audio levels across clips
-
-### Export
-- Loudness targets: export at the right level for YouTube, podcasts or broadcast (-14 LUFS and others), no audio know-how needed
-- Export any shape: turn one edit into vertical, square or portrait, and choose what stays in frame
-
-### Find any moment
-- Search for what's in a clip: people, places and things (beach, car, night, laughing, dog…)
-- Every clip is transcribed, so you can search what was said
-
-### Magic
-Say what you want, and watch it get cut. Type a request like *"Make an intro montage from the best moments. Cut to the beat. Slow-mo on @birthday-party when cake is thrown"* and pick who does the work:
-
-- **Claude** — uses your Claude plan, through the Claude app
-- **ChatGPT** — uses your ChatGPT plan, through ChatGPT or Codex
-- **Local** — runs entirely on your Mac with Apple's on-device model, with nothing sent anywhere
-
-Mention a clip with `@` or point at the playhead with `@playhead`. Every Magic edit can be undone.
-
-### Works with AI agents
-- Claude and ChatGPT can edit an open project directly over MCP, with their own cursor on the timeline. Connect them in Settings › Magic; no API keys needed.
-
-## Requirements
-
-- macOS 14 or later on a Mac with Apple silicon
-- Magic's Local option needs Apple Intelligence (macOS 26 or later)
-- Magic's Claude and ChatGPT options need the Claude app, or ChatGPT / Codex, signed in to your plan
-- Xcode 26 or later (to build from source)
-
-## Building
-
-Open `Editroom.xcodeproj` and run the **Editroom** scheme.
-
-## Releasing
-
-`scripts/release.sh` builds a Release version, signs it with Developer ID, notarizes and staples it, and packages it into `dist/Editroom-<version>.dmg`. `scripts/publish.sh` then creates the GitHub Release and updates the Sparkle feed (`appcast.xml`).
-
-They need, all kept outside this repository:
-
-- a **Developer ID Application** certificate in the login keychain
-- notarization credentials saved with `xcrun notarytool store-credentials "editroom-notary" …`
-- the Sparkle signing key in the login keychain (`generate_keys --account editroom`)
-- [`create-dmg`](https://github.com/create-dmg/create-dmg) (`brew install create-dmg`) and [`gh`](https://cli.github.com)
-
-## License
-
-MIT — see [LICENSE](LICENSE).
-
-Editroom includes [FFmpeg](https://ffmpeg.org) 9.1, licensed under the GNU LGPL 2.1 or later, which it runs as a separate program to open formats macOS can't. See [Vendor/ffmpeg](Vendor/ffmpeg/README.md) for its source and build options. Updates are handled by [Sparkle](https://sparkle-project.org) (MIT).
+剪辑核心基于 [Editroom](https://github.com/robbietilton/Editroom)，Agent 工作台集成 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)。本项目以 [MIT 许可证](LICENSE) 开源，第三方组件适用各自的许可证。
