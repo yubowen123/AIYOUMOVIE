@@ -218,6 +218,16 @@ npm --prefix "$app" ci --omit=dev --ignore-scripts --bin-links=false --no-audit 
     --registry=https://registry.npmjs.org/ --userconfig="$work/npm-user.config" --globalconfig="$work/npm-global.config"
 node -e 'require("node:module").createRequire(process.argv[1])("yauzl")' "$app/package.json"
 python3 "$repo/scripts/audit-aiyoumovie-payload.py" strip "$payload"
+python3 - "$payload" <<'PY_MANIFEST'
+from pathlib import Path
+import sys
+
+root = Path(sys.argv[1])
+name = "install-files.ini"
+files = [item.relative_to(root) for item in root.rglob("*") if item.is_file()]
+entries = [name, *(str(item).replace("/", chr(92)) for item in sorted(files))]
+(root / name).write_bytes(("[Files]\r\n" + "".join(f"{item}=1\r\n" for item in entries)).encode("utf-16"))
+PY_MANIFEST
 node --check "$setup/install-dsh.cjs"
 node -e 'const p = require(process.argv[1]); if (p.dependencies["@deepseek-ai/dsh"] !== process.argv[2]) process.exit(1)' \
     "$setup/package.json" "$dsh_version"
@@ -236,7 +246,7 @@ candidate="$(mktemp "$(dirname "$output")/.aiyoumovie-setup.XXXXXX")"
 verify="$work/verify"
 mkdir -p "$verify"
 "$seven" x -bd -bso0 "-o$verify" "$candidate"
-python3 - "$payload" "$verify" <<'PY'
+verify_app="$(python3 - "$payload" "$verify" <<'PY'
 import hashlib
 from pathlib import Path
 import struct
@@ -267,11 +277,13 @@ for name in ('AIYOUMOVIE.exe', 'resources/ffmpeg/ffmpeg.exe', 'resources/ffmpeg/
         f.seek(struct.unpack('<I', f.read(4))[0])
         if f.read(6) != b'PE\0\0\x64\x86':
             raise SystemExit(f'Not an AMD64 executable: {name}')
-print('Verified extracted installer files against the stage, including all Windows x64 binaries.')
+print(installed)
 PY
-test ! -e "$verify/App/resources/AgentRuntime"
-test ! -e "$verify/App/resources/Speech/$whisper_model"
-python3 "$repo/scripts/audit-aiyoumovie-payload.py" verify "$verify/App"
+)"
+printf '%s\n' 'Verified extracted installer files against the stage, including all Windows x64 binaries.'
+test ! -e "$verify_app/resources/AgentRuntime"
+test ! -e "$verify_app/resources/Speech/$whisper_model"
+python3 "$repo/scripts/audit-aiyoumovie-payload.py" verify "$verify_app"
 
 chmod 644 "$candidate"
 mv -f -- "$candidate" "$output"

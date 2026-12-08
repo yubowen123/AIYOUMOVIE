@@ -216,6 +216,12 @@ function createLibrary(directory) {
   }
 
   async function importFile(location, review = () => true) {
+    const managedId = path.basename(path.dirname(location))
+    if (safeId(managedId)) {
+      const selected = await fs.realpath(location)
+      const managed = await fs.realpath(nativeFile(managedId)).catch(() => null)
+      if (managed && !path.relative(managed, selected)) return open(managedId)
+    }
     const fileSize = (await fs.stat(location)).size
     if (fileSize > 32 * 1024 * 1024) throw Error('Project file is too large.')
     const document = JSON.parse(await fs.readFile(location, 'utf8'))

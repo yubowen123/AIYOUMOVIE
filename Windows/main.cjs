@@ -23,7 +23,12 @@ const APP_ID = 'com.aiyou.movie'
 const appDir = __dirname
 const win = process.platform === 'win32'
 const resourceDir = app.isPackaged ? process.resourcesPath : (process.env.AIYOUMOVIE_DEV_RESOURCES || path.join(appDir, '..', 'AgentRuntime'))
-if (!app.isPackaged && process.env.AIYOUMOVIE_DEV_DATA) {
+if (app.isPackaged && win) {
+  // Keep installs, versions and activation sessions on the same Windows user's project library.
+  const profile = path.join(app.getPath('appData'), 'AIYOUMOVIE')
+  fs.mkdirSync(profile, { recursive: true })
+  app.setPath('userData', profile)
+} else if (!app.isPackaged && process.env.AIYOUMOVIE_DEV_DATA) {
   app.setPath('userData', path.resolve(process.env.AIYOUMOVIE_DEV_DATA))
 }
 const userData = app.getPath('userData')
