@@ -8,7 +8,7 @@ app="$repo_dir/dist/$app_name.app"
 output=""
 
 usage() {
-    echo "Usage: scripts/package-aiyoumovie.sh [--app /path/AIYOUMOVIE.app] [--output /path/AIYOUMOVIE.dmg]"
+    echo "Usage: scripts/package-aiyoumovie.sh [--app /path/AIYOUMOVIE.app] [--output /path/AIYOUMOVIE.dmg|AIYOUMOVIE.pkg]"
 }
 
 while [[ $# -gt 0 ]]; do
@@ -56,7 +56,7 @@ if [[ ! "$version" =~ ^[0-9]+(\.[0-9]+)+$ ]]; then
     exit 1
 fi
 output="${output:-$repo_dir/dist/$app_name-$version-macos-arm64.dmg}"
-if [[ "$output" != *.dmg ]]; then usage >&2; exit 2; fi
+if [[ "$output" != *.dmg && "$output" != *.pkg ]]; then usage >&2; exit 2; fi
 
 mkdir -p "$(dirname "$output")"
 output_parent="$(cd "$(dirname "$output")" && pwd -P)"
@@ -66,7 +66,7 @@ if [[ -L "$output" || -d "$output" ]]; then
     exit 1
 fi
 
-work="$(mktemp -d "$output_parent/.aiyoumovie-dmg.XXXXXX")"
+work="$(mktemp -d "$output_parent/.aiyoumovie-package.XXXXXX")"
 mount_dir="$work/mount"
 mounted=false
 cleanup() {
@@ -79,19 +79,70 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 
+payload="$work/payload"
+mkdir "$payload"
+ditto --norsrc --noextattr "$app" "$payload/$app_name.app"
+
+# Only the canonical app bundle belongs to the installer. Projects, preferences and
+# workbenches already live in the user's Application Support directory.
+cat > "$work/components.plist" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><array><dict>
+    <key>RootRelativeBundlePath</key><string>$app_name.app</string>
+    <key>BundleIsRelocatable</key><false/>
+    <key>BundleIsVersionChecked</key><true/>
+    <key>BundleHasStrictIdentifier</key><true/>
+    <key>BundleOverwriteAction</key><string>upgrade</string>
+</dict></array></plist>
+PLIST
+
+install_id="$bundle_id.install"
+pkgbuild --quiet --root "$payload" --component-plist "$work/components.plist" \
+    --install-location /Applications --identifier "$install_id" --version "$version" "$work/app.pkg"
+
+cat > "$work/Distribution" <<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<installer-gui-script minSpecVersion="2">
+    <title>AIYOUMOVIE</title>
+    <options customize="never" hostArchitectures="arm64"/>
+    <domains enable_anywhere="false" enable_currentUserHome="false" enable_localSystem="true"/>
+    <allowed-os-versions><os-version min="14.0"/></allowed-os-versions>
+    <choices-outline><line choice="application"/></choices-outline>
+    <choice id="application" visible="false"><pkg-ref id="$install_id"/></choice>
+    <pkg-ref id="$install_id" version="$version">app.pkg</pkg-ref>
+    <pkg-ref id="$install_id"><must-close><app id="$bundle_id"/></must-close></pkg-ref>
+</installer-gui-script>
+XML
+
+signing=()
+if [[ -n "${AIYOUMOVIE_INSTALLER_SIGN_IDENTITY:-}" ]]; then
+    signing=(--sign "$AIYOUMOVIE_INSTALLER_SIGN_IDENTITY")
+fi
+installer="$work/$app_name.pkg"
+# Bash 3.2 with nounset needs the guarded expansion for an empty array.
+productbuild --quiet --distribution "$work/Distribution" --package-path "$work" \
+    ${signing[@]+"${signing[@]}"} "$installer"
+
+if [[ "$output" == *.pkg ]]; then
+    mv -f "$installer" "$output"
+    printf '%s\n' "$output"
+    exit
+fi
+
+# Older clients already verify the .dmg artifact and open it with Finder.
+# The image points those clients to the same installer as the standalone .pkg.
 stage="$work/stage"
 candidate="$work/installer.dmg"
 mkdir "$stage" "$mount_dir"
-ditto --norsrc --noextattr "$app" "$stage/$app_name.app"
-ln -s /Applications "$stage/Applications"
+cp "$installer" "$stage/$app_name.pkg"
 
 hdiutil create -volname "$app_name" -srcfolder "$stage" -fs APFS -format UDZO -quiet "$candidate"
 hdiutil verify "$candidate" -quiet
 hdiutil attach "$candidate" -readonly -nobrowse -mountpoint "$mount_dir" -quiet
 mounted=true
 
-verify_app "$mount_dir/$app_name.app"
-[[ "$(readlink "$mount_dir/Applications")" == /Applications ]]
+cmp -s "$installer" "$mount_dir/$app_name.pkg"
 hdiutil detach "$mount_dir" -quiet
 mounted=false
 

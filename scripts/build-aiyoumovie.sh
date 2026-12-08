@@ -114,8 +114,8 @@ cp "$repo_dir/Info.plist" "$plist"
     -c "Add :CFBundleExecutable string $app_name" \
     -c "Add :CFBundlePackageType string APPL" \
     -c "Add :CFBundleInfoDictionaryVersion string 6.0" \
-    -c "Add :CFBundleShortVersionString string 0.1.27" \
-    -c "Add :CFBundleVersion string 28" \
+    -c "Add :CFBundleShortVersionString string 0.1.28" \
+    -c "Add :CFBundleVersion string 29" \
     -c "Add :AIYOUMOVIEActivationOrigin string https://movie-activate.glimmervibe.cn" \
     -c "Add :AIYOUMOVIESourceRevision string $source_revision" \
     -c "Add :CFBundleIconFile string AppIcon" \

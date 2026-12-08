@@ -1,4 +1,4 @@
-# AIYOUMOVIE 0.1.27
+# AIYOUMOVIE 0.1.28
 
 AIYOUMOVIE 是 Apple Silicon Mac 上的本机视频剪辑器。内置 Agent 统一使用 DSH，右上角 **Agent** 按钮展开或收起对话抽屉。收起时，当前工程和正在执行的任务继续运行。对话卡片中的 **停止执行** 会中止尚未提交的时间线批次，完成的一组剪辑可以一次撤销。左上角、Dock 和 Finder 使用 AIYOU 品牌标志。 [AIYOU 官网](https://aiyou.love/)
 
@@ -6,18 +6,18 @@ DeepSeek 登录会打开系统默认浏览器。对话输入栏的「Skills」�
 
 ## 安装和操作
 
-1. 打开 DMG，将 **AIYOUMOVIE.app** 拖入 **Applications**。
+1. 双击 **AIYOUMOVIE.pkg** 安装。通过软件更新下载 DMG 时，打开其中的 **AIYOUMOVIE.pkg**。安装器会提示先退出正在运行的 AIYOUMOVIE，并在「应用程序」覆盖同一个应用。项目、素材和工作台继续存放在原来的本地数据目录。
 2. 登录 AIYOU 账号。新用户点「注册」，扫码关注公众号「Glimmer光波」并发送 `AIYOUMOVIE`，打开回复的链接，用手机号注册并设置密码，再回软件用同一账号登录。 [注册与登录](AIYOUMOVIE-Activation.md)
 3. 从项目列表新建工程或打开已有的 `.room` 工程，再导入素材。已提交的修改会自动保存。
 4. 点击 **Agent**，首次使用时选择下载 DSH。没有可用模型时，按弹窗提示登录 DeepSeek 或设置 API Key。连接可用后，输入框会自动启用。
 5. 提供要剪的镜头、节奏、字幕或输出规格。Agent 排完后，展开对话卡片查看步骤，再点击 **执行** 或取消。
 6. 在时间线上检查实际操作与成片，或翻看对话中的执行进度和完成结果。完成后可以继续编辑、撤销或导出。
 
-每次启动需要联网验证本设备会话。验证通过后，基础剪辑、预览、素材管理和导出可在会话内离线使用。DSH 和 Node.js 在首次手动下载后保存在用户目录，后续打开工作台直接复用。安装包不预置 API 凭证、个人 Agent 配置或 Skills，可在安装后自行配置模型和导入 Skill。使用 DeepSeek 模型时，该会话的工具结果按实际使用情况进入模型上下文。安装包为本机 ad-hoc 签名构建，尚未经过 Developer ID 公证。
+每次启动需要联网验证本设备会话。验证通过后，基础剪辑、预览、素材管理和导出可在会话内离线使用。DSH 和 Node.js 在首次手动下载后保存在用户目录，后续打开工作台直接复用。安装包不预置 API 凭证、个人 Agent 配置或 Skills，可在安装后自行配置模型和导入 Skill。使用 DeepSeek 模型时，该会话的工具结果按实际使用情况进入模型上下文。默认本机候选使用 ad-hoc App 签名。正式分发时由发布环境提供 Developer ID 签名及公证。
 
 ## DSH 工作台
 
-项目列表和剪辑台的设置齿轮都可打开应用设置。在「通用」中退出 AIYOU 账号，在「Agent」中配置 DeepSeek Key 或更新官方 Skills，在「更新」中查看可用版本并下载安装。应用先验证云端清单签名，再核对安装包的大小和 SHA-256，校验通过后打开 DMG。DeepSeek Key 保存在 macOS 钥匙串。
+项目列表和剪辑台的设置齿轮都可打开应用设置。在「通用」中退出 AIYOU 账号，在「Agent」中配置 DeepSeek Key 或更新官方 Skills，在「更新」中查看可用版本并下载安装。应用先验证云端清单签名，再核对安装包的大小和 SHA-256，校验通过后打开 DMG，再运行其中的安装器。DeepSeek Key 保存在 macOS 钥匙串。
 
 官方 Skills 单独从云端下载并校验，供本机工程工作台使用。已有工程的自定义 Skill 和对官方 Skill 的手动修改会保留。
 
@@ -36,7 +36,7 @@ DeepSeek 登录会打开系统默认浏览器。对话输入栏的「Skills」�
 
 ## 项目与语言
 
-- 启动进入项目列表，可新建项目、打开已有工程或返回剪辑台。新建项目立即带有独立的 `.room` 文件。外部工程仍在其原目录，文件暂不可用时列表保留条目。
+- 启动进入项目列表，可新建项目、打开已有工程或返回剪辑台。新建项目立即带有独立的 `.room` 文件。外部工程仍在其原目录，文件暂不可用时列表保留条目。系统升级或覆盖安装后会恢复默认项目目录里保存过的工程和已有的项目记录。
 - 项目以金属质感卡片显示。点击卡片的「…」可以重命名、设置封面或恢复自动封面。项目名称用于剪辑器和列表展示，工程文件仍沿用原路径。
 - 卡片的「… → 删除项目」会显示项目名并要求再次确认。确认后，工程文件移到废纸篓并从列表移除，原始素材和已导出的文件保留。工程文件暂不可用时，可移除卡片记录。
 - 自定义封面优先。自动封面取素材库中第一个可读取的视频的第一帧。没有可读取的视频时，卡片显示占位。
@@ -126,6 +126,7 @@ python3 AgentRuntime/probe.py
 scripts/build-aiyoumovie.sh --typecheck
 scripts/build-aiyoumovie.sh
 scripts/package-aiyoumovie.sh
+scripts/package-aiyoumovie.sh --output dist/AIYOUMOVIE-0.1.28-macos-arm64.pkg
 ```
 
 以上命令从仓库根目录执行。系统需要 Apple Silicon 和 macOS 26 或更新的开发 SDK。Command Line Tools 构建保留官方 DSH 和剪辑能力，Apple Intelligence 的部分实验用宏依赖完整 Xcode。在较旧 macOS 版本以及 FFmpeg 的部分格式回退尚需机器实测。Editroom 和 DSH 的 MIT 许可及 FFmpeg 来源随构建保留。

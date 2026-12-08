@@ -66,6 +66,7 @@ enum MovieProjectSaveTest {
                         "Display rename did not survive reopening.")
             let coverTest = try await verifyCovers(workspace, directory: directory)
             try verifyAgentIdentity(directory: directory)
+            try verifyLibraryRecovery(managed: file, external: external, directory: directory)
 
             options.removeValue(forKey: MovieLanguage.storageKey)
             defaults.setVolatileDomain(options, forName: UserDefaults.argumentDomain)
@@ -76,7 +77,8 @@ enum MovieProjectSaveTest {
 
             let report: [String: Any] = ["managedReopened": true, "externalSavedInPlace": true,
                 "stableDisplayRename": true, "coverTest": coverTest, "isolatedAgentDocuments": true,
-                "savedCommittedBatchOnly": true, "languagePreference": MovieLanguage.current.rawValue,
+                "savedCommittedBatchOnly": true, "recoveredProjectLibrary": true,
+                "languagePreference": MovieLanguage.current.rawValue,
                 "firstSaveSeconds": Double(autosave.seconds) + Double(autosave.attoseconds) / 1e18]
             try JSONSerialization.data(withJSONObject: report, options: [.prettyPrinted, .sortedKeys])
                 .write(to: directory.appendingPathComponent("project-result.json"), options: .atomic)
@@ -86,6 +88,59 @@ enum MovieProjectSaveTest {
             FileHandle.standardError.write(Data("MOVIE PROJECT TEST FAILED: \(error.localizedDescription)\n".utf8))
             exit(1)
         }
+    }
+
+    private static func verifyLibraryRecovery(managed: URL, external: URL, directory: URL) throws {
+        let files = FileManager.default
+        let home = managed.deletingLastPathComponent().deletingLastPathComponent()
+        let index = home.appendingPathComponent("ProjectLibrary.json")
+        let backup = home.appendingPathComponent(".ProjectLibrary.last-good.json")
+        let legacy = home.appendingPathComponent("Legacy.room")
+        let recent = directory.appendingPathComponent("Previously opened.room")
+        let offline = directory.appendingPathComponent("Offline.room")
+        let room = try JSONEncoder().encode(SavedDocument(project: Project()))
+        for file in [legacy, recent, offline] {
+            try room.write(to: file, options: .withoutOverwriting)
+        }
+        try MovieProjectLibrary.record(offline)
+        try files.moveItem(at: offline, to: directory.appendingPathComponent("Offline.unavailable"))
+
+        // Upgrading with a pre-existing index must still import older registered files.
+        try files.removeItem(at: backup)
+        try MovieProjectLibrary.importRecentProjects([])
+        let firstBackup = try Data(contentsOf: backup)
+        try require(firstBackup == Data(contentsOf: index), "An unchanged old index was not backed up.")
+        try MovieProjectLibrary.importRecentProjects([external, recent])
+        try MovieProjectLibrary.importRecentProjects([external, recent])
+
+        try files.removeItem(at: index)
+        var entries = try MovieProjectLibrary.entries()
+        try require(entries.filter { $0.url == recent }.count == 1, "An older recent project was missing or duplicated.")
+        try require(entries.contains { $0.url == external && $0.name == "项目显示名验证" },
+                    "The missing index dropped an external project or its name.")
+        try require(entries.contains { $0.url == offline && !$0.isAvailable }, "An unavailable project was dropped.")
+        try require(entries.contains { $0.url == legacy && $0.isManaged }, "A project in the library root was missed.")
+
+        let invalid = Data("{".utf8)
+        try invalid.write(to: index, options: .atomic)
+        entries = try MovieProjectLibrary.entries()
+        guard let restored = entries.first(where: { $0.url == recent }) else {
+            throw MovieAgentError("A damaged index masked the valid backup.")
+        }
+        try MovieProjectLibrary.rename(restored, to: "Recovered project")
+        let archived = try files.contentsOfDirectory(at: home, includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix(".ProjectLibrary.damaged-") }
+        try require(archived.contains { (try? Data(contentsOf: $0)) == invalid }, "Repair overwrote the damaged index.")
+        let repaired = try Data(contentsOf: index)
+        try require(repaired == Data(contentsOf: backup), "Repair did not make a new recovery index.")
+
+        try files.removeItem(at: backup)
+        try invalid.write(to: index, options: .atomic)
+        entries = try MovieProjectLibrary.entries()
+        try require(entries.contains { $0.url == managed } && entries.contains { $0.url == legacy },
+                    "A damaged index without backup hid projects on disk.")
+        try repaired.write(to: index, options: .atomic)
+        try repaired.write(to: backup, options: .atomic)
     }
 
     private static func verifyAgentIdentity(directory: URL) throws {

@@ -17,6 +17,11 @@ struct MovieProjectsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 24) {
                 header
+                if MovieProjectLibrary.hasProjectHomeOverride {
+                    Text(MovieLanguage.text("当前窗口使用独立示例项目库。", "This window is using a separate sample project library."))
+                        .font(.callout)
+                        .foregroundStyle(MovieProjectSurface.secondary)
+                }
                 if let error = workspace.projectLibraryError {
                     Label(error, systemImage: "exclamationmark.circle")
                         .font(.callout)

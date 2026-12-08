@@ -90,6 +90,7 @@ enum MovieProjectLibrary {
     }
 
     private static var index: URL { home.appendingPathComponent("ProjectLibrary.json", isDirectory: false) }
+    private static var backupIndex: URL { home.appendingPathComponent(".ProjectLibrary.last-good.json", isDirectory: false) }
     private static var coverDirectory: URL { home.appendingPathComponent(".Covers", isDirectory: true) }
 
     private static func checkedName(_ name: String) throws -> String {
@@ -112,12 +113,22 @@ enum MovieProjectLibrary {
     }
 
     static func importRecentProjects(_ urls: [URL]) throws {
-        guard !FileManager.default.fileExists(atPath: index.path) else { return }
-        let projects = Set(urls.filter(EditorModel.isProjectFile).map {
-            $0.standardizedFileURL.resolvingSymlinksInPath()
-        })
-        guard !projects.isEmpty else { return }
-        try write(projects.map { Record(url: $0) })
+        var records = try read()
+        let before = records.count
+        var knownPaths = Set(records.map { canonicalPath($0.url) })
+        knownPaths.formUnion(records.compactMap { $0.resolve().map(canonicalPath) })
+        for url in urls {
+            let file = url.standardizedFileURL.resolvingSymlinksInPath()
+            guard isAvailable(file), knownPaths.insert(canonicalPath(file)).inserted else { continue }
+            records.append(Record(url: file))
+        }
+        if records.count > before {
+            try write(records)
+        } else if let data = try indexData(at: index), decodeIndex(data) != nil,
+                  data != (try? Data(contentsOf: backupIndex)) {
+            // Refresh recovery data even when this upgrade opens no new projects.
+            try? data.write(to: backupIndex, options: .atomic)
+        }
     }
 
     static func record(_ url: URL, openedAt: Date? = .now) throws {
@@ -292,15 +303,17 @@ enum MovieProjectLibrary {
 
     private static func isManaged(_ file: URL) -> Bool {
         let folder = file.deletingLastPathComponent()
-        return UUID(uuidString: folder.lastPathComponent) != nil && sameFile(folder.deletingLastPathComponent(), as: home)
+        return sameFile(folder, as: home) ||
+            (UUID(uuidString: folder.lastPathComponent) != nil && sameFile(folder.deletingLastPathComponent(), as: home))
     }
 
     private static func managedFiles() throws -> [URL] {
         let files = FileManager.default
         guard files.fileExists(atPath: home.path) else { return [] }
-        let folders = try files.contentsOfDirectory(at: home, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
-                                                    options: [.skipsHiddenFiles])
-        return folders.flatMap { folder -> [URL] in
+        let children = try files.contentsOfDirectory(at: home, includingPropertiesForKeys: [.isDirectoryKey, .isSymbolicLinkKey],
+                                                      options: [.skipsHiddenFiles])
+        let projects = children.filter(isAvailable)
+        return projects + children.flatMap { folder -> [URL] in
             guard UUID(uuidString: folder.lastPathComponent) != nil,
                   let type = try? folder.resourceValues(forKeys: [.isDirectoryKey, .isSymbolicLinkKey]),
                   type.isDirectory == true, type.isSymbolicLink != true else { return [] }
@@ -319,18 +332,37 @@ enum MovieProjectLibrary {
         return opened ?? modified
     }
 
-    private static func read() throws -> [Record] {
+    private static func indexData(at file: URL) throws -> Data? {
         do {
-            return try JSONDecoder().decode([Record].self, from: Data(contentsOf: index))
+            return try Data(contentsOf: file)
         } catch let error as CocoaError where error.code == .fileReadNoSuchFile {
-            return []
+            return nil
         }
+    }
+
+    private static func decodeIndex(_ data: Data) -> [Record]? {
+        try? JSONDecoder().decode([Record].self, from: data)
+    }
+
+    private static func read() throws -> [Record] {
+        for file in [index, backupIndex] {
+            if let data = try indexData(at: file), let records = decodeIndex(data) {
+                return records
+            }
+        }
+        // Folder discovery can still show projects even if neither index is usable.
+        return []
     }
 
     private static func write(_ records: [Record]) throws {
         try createHome()
         let data = try JSONEncoder().encode(records)
+        if let original = try indexData(at: index), decodeIndex(original) == nil {
+            let damagedIndex = home.appendingPathComponent(".ProjectLibrary.damaged-\(UUID().uuidString).json")
+            try original.write(to: damagedIndex, options: .withoutOverwriting)
+        }
         try data.write(to: index, options: .atomic)
+        try? data.write(to: backupIndex, options: .atomic)
     }
 
     private static func createHome() throws {
