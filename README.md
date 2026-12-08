@@ -6,6 +6,34 @@
 
 [下载 Mac 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-macos-arm64.dmg) · [下载 Windows 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-0.1.27-windows-x64-setup.exe) · [发行说明与校验文件](https://github.com/yubowen123/AIYOUMOVIE/releases/tag/v0.1.27)
 
+## 实机演示
+
+这段 38 秒录屏里，Agent 先给出剪辑计划。点击「执行」后，多个光标把镜头拖入时间线，逐条放置字幕，并调整配乐。画面来自早期 Mac 版本。当前版本从右上角「Agent」进入剪辑对话。
+
+[![多光标在真实时间线上拖入视频和音频的动态预览](docs/media/workflow-preview.webp)](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-workflow-demo.mp4)
+
+[下载完整 MP4 演示（38 秒）](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-workflow-demo.mp4)
+
+### 功能截图
+
+**执行前确认计划**
+
+展开步骤，核对镜头节奏、字幕和配乐安排，再点击「执行」。
+
+![短剧节奏优化的计划确认卡片](docs/media/plan-confirmation.webp)
+
+**多个光标同时编辑时间线**
+
+蓝色光标把不同素材拖到视频轨道，各自显示正在执行的动作。
+
+![多个蓝色光标把视频片段拖入轨道](docs/media/multi-cursor-editing.webp)
+
+**字幕逐条落位，配乐在独立音轨调整**
+
+黄色光标放置字幕片段，音轨上可以看到配乐波形和淡出效果。
+
+![字幕光标与配乐音轨同时显示](docs/media/captions-and-audio.webp)
+
 ## 从一句剪辑要求到成片
 
 1. **在当前项目里提要求。** 导入素材后打开右上角「Agent」，可搜索并选用剪辑 Skills。DSH 通过工程 MCP 读取素材、字幕和时间线。
