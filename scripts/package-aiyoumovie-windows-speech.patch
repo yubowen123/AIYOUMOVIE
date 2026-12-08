@@ -1,0 +1,168 @@
+--- a/examples/cli/cli.cpp
++++ b/examples/cli/cli.cpp
+@@ -19,6 +19,8 @@
+ #define NOMINMAX
+ #endif
+ #include <windows.h>
++#include <shellapi.h>
++#include <filesystem>
+ #endif
+ 
+ // helper function to replace substrings
+@@ -991,10 +993,33 @@
+     ggml_backend_load_all();
+ 
+ #if defined(_WIN32)
+-    // Set the console output code page to UTF-8, while command line arguments
+-    // are still encoded in the system's code page. In this way, we can print
+-    // non-ASCII characters to the console, and access files with non-ASCII paths.
++    // Preserve every path supplied by CreateProcessW regardless of the system code page.
+     SetConsoleOutputCP(CP_UTF8);
++    auto wide_args = CommandLineToArgvW(GetCommandLineW(), &argc);
++    if (!wide_args) {
++        return 1;
++    }
++    std::vector<std::string> utf8_args;
++    utf8_args.reserve(argc);
++    for (int i = 0; i < argc; ++i) {
++        int size = WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, nullptr, 0, nullptr, nullptr);
++        if (size <= 0) {
++            LocalFree(wide_args);
++            return 1;
++        }
++        std::string value(size, '\0');
++        WideCharToMultiByte(CP_UTF8, 0, wide_args[i], -1, value.data(), size, nullptr, nullptr);
++        value.pop_back();
++        utf8_args.push_back(std::move(value));
++    }
++    LocalFree(wide_args);
++    std::vector<char *> utf8_argv;
++    utf8_argv.reserve(argc + 1);
++    for (auto & argument : utf8_args) {
++        utf8_argv.push_back(argument.data());
++    }
++    utf8_argv.push_back(nullptr);
++    argv = utf8_argv.data();
+ #endif
+ 
+     whisper_params params;
+@@ -1008,7 +1033,11 @@
+ 
+         // Open the response file.
+         char const * rspfile = argv[1] + sizeof(char);
++#ifdef _WIN32
++        std::ifstream fin(std::filesystem::u8path(rspfile));
++#else
+         std::ifstream fin(rspfile);
++#endif
+         if (fin.is_open() == false) {
+             fprintf(stderr, "error: response file '%s' not found\n", rspfile);
+             return 1;
+@@ -1172,7 +1201,11 @@
+ 
+                 fname_out.resize(basename_length);
+                 fname_out += ext;
++#ifdef _WIN32
++                fout = std::ofstream{std::filesystem::u8path(fname_out)};
++#else
+                 fout = std::ofstream{fname_out};
++#endif
+                 if (!fout.is_open()) {
+                     fprintf(stderr, "%s: failed to open '%s' for writing\n", __func__, fname_out.c_str());
+                     return false;
+--- a/examples/cli/CMakeLists.txt
++++ b/examples/cli/CMakeLists.txt
+@@ -5,4 +5,8 @@
+ 
+ target_link_libraries(${TARGET} PRIVATE common whisper ${FFMPEG_LIBRARIES} ${CMAKE_THREAD_LIBS_INIT})
+ 
++if(WIN32)
++    target_link_libraries(${TARGET} PRIVATE shell32)
++endif()
++
+ install(TARGETS ${TARGET} RUNTIME)
+--- a/examples/common.cpp
++++ b/examples/common.cpp
+@@ -6,6 +6,9 @@
+ #include <codecvt>
+ #include <cstring>
+ #include <fstream>
++#ifdef _WIN32
++#include <filesystem>
++#endif
+ #include <locale>
+ #include <regex>
+ #include <sstream>
+@@ -670,6 +673,10 @@
+ }
+ 
+ bool is_file_exist(const char * filename) {
++#ifdef _WIN32
++    std::ifstream infile(std::filesystem::u8path(filename));
++#else
+     std::ifstream infile(filename);
++#endif
+     return infile.good();
+ }
+--- a/examples/common-whisper.cpp
++++ b/examples/common-whisper.cpp
+@@ -29,6 +29,7 @@
+ #ifdef _WIN32
+ #include <fcntl.h>
+ #include <io.h>
++#include <filesystem>
+ #endif
+ 
+ #include <cstring>
+@@ -127,7 +128,11 @@
+             if (!skip || strlen(skip) == 0 || strcmp(skip, "0") == 0) {
+                 fprintf(stderr, "%s: trying to decode with miniaudio\n", __func__);
+ 
++#ifdef _WIN32
++                result = ma_decoder_init_file_w(std::filesystem::u8path(fname).c_str(), &decoder_config, &decoder);
++#else
+                 result = ma_decoder_init_file(fname.c_str(), &decoder_config, &decoder);
++#endif
+                 if (result == MA_SUCCESS) {
+                     decoder.initialized = true;
+                 }
+--- a/src/whisper.cpp
++++ b/src/whisper.cpp
+@@ -34,8 +34,8 @@
+ #include <thread>
+ #include <vector>
+ 
+-#ifdef _MSC_VER
+-#include <codecvt>
++#ifdef _WIN32
++#include <filesystem>
+ #endif
+ 
+ #if defined(WHISPER_BIG_ENDIAN)
+@@ -3623,11 +3623,8 @@
+ 
+ struct whisper_context * whisper_init_from_file_with_params_no_state(const char * path_model, struct whisper_context_params params) {
+     WHISPER_LOG_INFO("%s: loading model from '%s'\n", __func__, path_model);
+-#ifdef _MSC_VER
+-    // Convert UTF-8 path to wide string (UTF-16) for Windows, resolving character encoding issues.
+-    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+-    std::wstring path_model_wide = converter.from_bytes(path_model);
+-    auto fin = std::ifstream(path_model_wide, std::ios::binary);
++#ifdef _WIN32
++    auto fin = std::ifstream(std::filesystem::u8path(path_model), std::ios::binary);
+ #else
+     auto fin = std::ifstream(path_model, std::ios::binary);
+ #endif
+@@ -4718,10 +4715,8 @@
+         const char * path_model,
+         struct whisper_vad_context_params params) {
+     WHISPER_LOG_INFO("%s: loading VAD model from '%s'\n", __func__, path_model);
+-#ifdef _MSC_VER
+-    std::wstring_convert<std::codecvt_utf8<wchar_t>> converter;
+-    std::wstring path_model_wide = converter.from_bytes(path_model);
+-    auto fin = std::ifstream(path_model_wide, std::ios::binary);
++#ifdef _WIN32
++    auto fin = std::ifstream(std::filesystem::u8path(path_model), std::ios::binary);
+ #else
+     auto fin = std::ifstream(path_model, std::ios::binary);
+ #endif

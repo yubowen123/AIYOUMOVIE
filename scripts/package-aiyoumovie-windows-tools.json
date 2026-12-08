@@ -1,0 +1,9 @@
+{
+  "name": "aiyoumovie-windows-build-tools",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "pe-library": "2.0.3",
+    "resedit": "3.1.1"
+  }
+}

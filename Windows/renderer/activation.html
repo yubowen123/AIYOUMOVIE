@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>AIYOUMOVIE</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="activation.css">
+  <script src="activation.js" defer></script>
+</head>
+<body>
+  <header class="toolbar activation-toolbar">
+    <div class="brand"><img src="brand.png" alt=""><strong>AIYOUMOVIE</strong></div>
+    <button id="activationLanguage" type="button" class="activation-language" lang="en">English</button>
+  </header>
+  <main class="activation-main">
+    <section class="activation-card" aria-labelledby="activationTitle">
+      <h1 id="activationTitle">登录 AIYOUMOVIE</h1>
+      <p id="activationDescription" class="activation-description">使用 AIYOU 账号继续。</p>
+      <div id="authentication" hidden>
+        <div id="authenticationModes" class="activation-modes" role="group" aria-label="账号操作">
+          <button id="modeLogin" type="button" aria-pressed="true" data-label="login">登录</button>
+          <button id="modeRegister" type="button" aria-pressed="false" data-label="register">注册</button>
+        </div>
+        <form id="authenticationForm" class="activation-entry" hidden>
+          <label id="identityLabel" for="identity">手机号</label>
+          <input id="identity" type="tel" dir="ltr" autocomplete="username" autocapitalize="off" spellcheck="false" required>
+          <label for="password" data-label="password">密码</label>
+          <input id="password" type="password" autocomplete="current-password" maxlength="256" required>
+          <button id="authenticationSubmit" type="submit" class="primary" data-label="login">登录</button>
+        </form>
+        <div id="registrationGuide" hidden>
+          <div class="activation-claim" aria-labelledby="registrationGuideTitle">
+            <img id="registrationWeChatQR" src="activation-wechat-qr.png" width="129" height="129" alt="微信公众号「Glimmer光波」二维码">
+            <div class="activation-claim-details">
+              <h2 id="registrationGuideTitle" data-label="registerGuideTitle">在微信注册</h2>
+              <ol class="activation-steps">
+                <li data-label="registerWeChatHint">微信扫码关注公众号「Glimmer光波」，发送 AIYOUMOVIE。</li>
+                <li data-label="registerReplyHint">打开回复里的链接，用手机号注册。</li>
+                <li data-label="registerNextHint">注册后回到软件，用同一个账号登录。</li>
+              </ol>
+            </div>
+          </div>
+          <div class="activation-entry">
+            <button id="returnToLogin" type="button" class="primary" data-label="returnToLogin">返回登录</button>
+          </div>
+        </div>
+      </div>
+      <p id="activationStatus" class="activation-status" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      <div class="activation-actions">
+        <button id="activationRetry" type="button" class="primary" data-label="retry" hidden>重新验证</button>
+        <button id="activationCancel" type="button" data-label="switchAccount" hidden>切换账号</button>
+        <button id="activationReset" type="button" data-label="reset" hidden>清除本机凭据</button>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Compose the bundled DeepSeek Harness Web profile without editing its defaults
+# or the user's other profiles. The native app supplies one editor per process.
+- id: directory-picker
+  disabled: true
+- id: ui-settings-models
+  config:
+    credentialOnboarding: false
+- insert:
+    - id: aiyoumovie-web
+      name: ./movie-web.mjs
+      inject: [mcpManager, workspaceRegistry, systemPrompt]
+    - id: aiyoumovie-composer-skills
+      name: ./movie-skills/host.mjs

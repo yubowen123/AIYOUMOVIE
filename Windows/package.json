@@ -1,0 +1,12 @@
+{
+  "name": "aiyoumovie",
+  "productName": "AIYOUMOVIE",
+  "version": "0.1.27",
+  "description": "Local video editor with the DeepSeek Harness workbench",
+  "main": "main.cjs",
+  "private": true,
+  "license": "MIT",
+  "dependencies": {
+    "yauzl": "3.2.0"
+  }
+}

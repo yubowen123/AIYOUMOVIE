@@ -1,0 +1,7 @@
+{
+  "name": "aiyoumovie-agent-runtime",
+  "version": "0.1.0",
+  "private": true,
+  "engines": { "node": ">=26.13.1" },
+  "dependencies": { "@deepseek-ai/dsh": "0.2.3-alpha.3" }
+}

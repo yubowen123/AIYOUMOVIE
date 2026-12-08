@@ -1,0 +1,148 @@
+.activation-toolbar {
+  justify-content: space-between;
+  background: #1c181a;
+  border-color: #40363a;
+}
+.activation-language {
+  min-width: 78px;
+  background: #292225;
+  border-color: #514248;
+}
+.activation-main {
+  --account-width: 325px;
+  --activation-text: #fbf5f3;
+  --activation-muted: #c4b9bc;
+  --activation-line: #54474b;
+  --activation-field: #2a2427;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: safe center;
+  justify-items: center;
+  overflow: auto;
+  padding: clamp(24px, 6vh, 50px) 20px;
+  color: var(--activation-text);
+  background: radial-gradient(ellipse at 50% 0%, #2b181a 0%, #171113 48%, #0c0b0d 84%);
+}
+.activation-card {
+  width: min(100%, 486px);
+  padding: 30px clamp(20px, 6vw, 34px);
+  border: 1px solid #44373c;
+  border-radius: 26px;
+  background: linear-gradient(135deg, #211d20, #121113);
+  box-shadow: 0 22px 68px #0005;
+}
+.activation-card h1 {
+  font-size: clamp(27px, 4vw, 33px);
+  font-weight: 650;
+  letter-spacing: -.025em;
+  line-height: 1.24;
+  text-align: center;
+}
+.activation-description, .activation-status {
+  max-width: 365px;
+  margin-inline: auto;
+  color: var(--activation-muted);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+.activation-description { margin-top: 12px; }
+.activation-entry, .activation-modes, .activation-actions {
+  width: min(100%, var(--account-width));
+  margin-inline: auto;
+}
+.activation-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 22px;
+  padding: 4px;
+  border: 1px solid #44373c;
+  border-radius: 10px;
+  background: #1b1719;
+}
+.activation-card button {
+  min-height: 40px;
+  border-color: var(--activation-line);
+  border-radius: 9px;
+  background: var(--activation-field);
+  color: var(--activation-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.activation-card button:hover:not(:disabled) {
+  border-color: #92716c;
+  background: #3b2d30;
+}
+.activation-modes button {
+  min-height: 34px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--activation-muted);
+}
+.activation-modes button[aria-pressed="true"] {
+  border-color: #79544e;
+  background: #3e2928;
+  color: var(--activation-text);
+}
+.activation-entry { display: grid; gap: 8px; margin-top: 20px; }
+.activation-entry label { font-size: 13px; font-weight: 650; }
+.activation-entry > label:not(:first-child) { margin-top: 5px; }
+.activation-card .activation-entry input {
+  width: 100%;
+  min-height: 42px;
+  padding: 0 12px;
+  border: 1px solid var(--activation-line);
+  border-radius: 9px;
+  background: var(--activation-field);
+  color: var(--activation-text);
+  font-size: 14px;
+}
+.activation-card button:focus-visible, .activation-entry input:focus-visible { outline-color: #ffa991; }
+.activation-card button.primary {
+  width: 100%;
+  min-height: 42px;
+  border-color: #ba503b;
+  background: #a33620;
+  color: white;
+  font-size: 14px;
+  white-space: normal;
+}
+.activation-card button.primary:hover:not(:disabled) { background: #b64029; border-color: #da6c54; }
+.activation-entry > button[type="submit"] { margin-top: 8px; }
+.activation-claim {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  margin-top: 20px;
+  padding: 12px;
+  border: 1px solid #433739;
+  border-radius: 13px;
+  background: #251e22;
+}
+.activation-claim img {
+  display: block;
+  width: 116px;
+  height: 116px;
+  background: white;
+  border-radius: 6px;
+  image-rendering: pixelated;
+}
+.activation-claim-details { min-width: 0; }
+.activation-claim h2 { font-size: 13px; font-weight: 650; }
+.activation-steps { margin-top: 5px; color: var(--activation-muted); font-size: 12px; line-height: 1.45; }
+.activation-steps { padding-inline-start: 18px; margin-bottom: 0; }
+.activation-steps li + li { margin-top: 4px; }
+.activation-status { margin-top: 16px; font-size: 12px; }
+.activation-status.problem { color: #ffbaa8; }
+.activation-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.activation-actions:has(> button:not([hidden])) { margin-top: 16px; }
+.activation-actions button { padding-inline: 14px; white-space: normal; }
+@media (max-width: 430px) {
+  .activation-main { padding-inline: 16px; }
+  .activation-claim { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
