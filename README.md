@@ -6,6 +6,13 @@
 
 [下载 Mac 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.28/AIYOUMOVIE-0.1.28-macos-arm64.pkg) · [下载 Windows 安装包](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.28/AIYOUMOVIE-0.1.28-windows-x64-setup.exe) · [发行说明与校验文件](https://github.com/yubowen123/AIYOUMOVIE/releases/tag/v0.1.28)
 
+## 产品宣传片
+
+**一句话，叫来一支剪辑队。** 从审阅剪辑计划到多光标并行修改时间线，两支 45 秒横版宣传片分别展示真实操作和模型演绎。
+
+- **实机剪辑版** · 放大计划确认、视频入轨、字幕落位和配乐变化，搭配 SeedAudio 普通话旁白。 [下载 MP4](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-product-film.mp4)
+- **HappyWan 模型直出版** · 使用同一段实机录屏作参考，由 HappyWan 完整生成画面与声音。 [下载 MP4](https://github.com/yubowen123/AIYOUMOVIE/releases/download/v0.1.27/AIYOUMOVIE-happywan-promo.mp4)
+
 ## 实机演示
 
 这段 38 秒录屏里，Agent 先给出剪辑计划。点击「执行」后，多个光标把镜头拖入时间线，逐条放置字幕，并调整配乐。画面来自早期 Mac 版本。当前版本从右上角「Agent」进入剪辑对话。
